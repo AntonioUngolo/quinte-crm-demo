@@ -9,6 +9,7 @@ const SCHEDE = [
   { id: 'logo', etichetta: 'Logo e colori' },
   { id: 'email', etichetta: 'Email' },
   { id: 'contratti', etichetta: 'Contratti' },
+  { id: 'funzioni', etichetta: 'Funzioni' },
 ];
 const COLORI = [
   ['Arancio principale', '#C2410C'],
@@ -18,7 +19,8 @@ const COLORI = [
 ];
 const MODELLI = [
   ['Contratto cliente', 'Il documento che il cliente firma per confermare data, prezzo e condizioni.'],
-  ['Contratto artisti', 'Il documento per ogni artista del cast, con momento, cachet e dress code.'],
+  ['Contratto artisti', 'Il documento per ogni artista del cast, con momenti, cachet e dress code. Per una band va al capobanda, con la formazione.'],
+  ['Contratto di esclusiva', 'Un solo contratto per l’artista in esclusiva, valido fino a rescissione, al posto di quelli per evento.'],
   ['Liberatoria SIAE', 'La liberatoria per i diritti musicali, da far firmare quando serve.'],
 ];
 
@@ -37,7 +39,9 @@ function liste(ctx) {
     listaOpzioni(ctx, 'Tipi di evento', o.tipi, 'Aggiungi tipo'),
     listaOpzioni(ctx, 'Stati', o.stati, 'Aggiungi stato'),
     listaOpzioni(ctx, 'Momenti', o.momenti, 'Aggiungi momento'),
-    listaOpzioni(ctx, 'Categorie di spesa', o.categorieSpese, 'Aggiungi categoria'));
+    listaOpzioni(ctx, 'Categorie di spesa', o.categorieSpese, 'Aggiungi categoria'),
+    listaOpzioni(ctx, 'Tipi di accordo', o.accordi, 'Aggiungi accordo'),
+    listaOpzioni(ctx, 'Tipi di partner', o.tipiPartner, 'Aggiungi tipo'));
 }
 
 function logo(ctx) {
@@ -60,7 +64,20 @@ function email(ctx) {
       h('div', { class: 'dato' }, h('dt', { class: 'dato-etichetta' }, 'Mittente'), h('dd', { class: 'dato-valore' }, nomeAgenzia(ctx.dati))),
       h('div', { class: 'dato' }, h('dt', { class: 'dato-etichetta' }, 'Oggetto'), h('dd', { class: 'dato-valore' }, 'Il tuo evento: i prossimi passi')),
       h('div', { class: 'dato' }, h('dt', { class: 'dato-etichetta' }, 'Testo'),
-        h('dd', { class: 'dato-valore dato-valore--testo' }, 'Ciao, ti scriviamo per confermare i dettagli dell’evento. Trovi tutto nella tua area riservata, dove puoi anche scegliere la musica. Per qualsiasi dubbio rispondi a questa email.'))));
+        h('dd', { class: 'dato-valore dato-valore--testo' }, 'Ciao, ti scriviamo per confermare i dettagli dell’evento. Trovi tutto nella tua area riservata, dove puoi anche scegliere la musica. Per qualsiasi dubbio rispondi a questa email.')),
+      h('div', { class: 'dato' }, h('dt', { class: 'dato-etichetta' }, 'Contratti firmati'),
+        h('dd', { class: 'dato-valore dato-valore--testo' }, 'Una copia in PDF arriva per email a chi ha firmato e all’indirizzo dell’agenzia.'))));
+}
+
+function funzioni(ctx) {
+  const voce = (titolo, testo, acceso) => h('li', { class: 'modello' },
+    h('div', {}, h('p', { class: 'cella-evento-titolo' }, titolo), h('p', { class: 'cella-evento-sotto' }, testo)),
+    h('span', { class: ['badge', acceso ? 'badge--verde' : 'badge--grigio'] },
+      h('span', { class: 'badge-pallino', 'aria-hidden': 'true' }), acceso ? 'Accesa' : 'Spenta'));
+  return card({ titolo: 'Funzioni', sottotitolo: 'Accendi solo quello che serve alla tua agenzia.' },
+    h('ul', { class: 'modelli' },
+      voce('Spese evento per gli admin', 'Se è accesa, anche lo staff può modificare le spese degli eventi; se è spenta solo il titolare.', ctx.dati.opzioni.speseAdmin),
+      voce('Disponibilità degli artisti', 'Ogni artista blocca le date in cui non c’è e lo staff le vede quando compone il cast.', true)));
 }
 
 function contratti(ctx) {
@@ -70,7 +87,7 @@ function contratti(ctx) {
       bottoneSolaLettura('Modifica', ctx, { variante: 'terziario', icona: 'pencil-simple' })))));
 }
 
-const CORPI = { liste, logo, email, contratti };
+const CORPI = { liste, logo, email, contratti, funzioni };
 
 export function render(ctx) {
   const zona = h('div', { class: 'scheda-sezione', role: 'tabpanel' });

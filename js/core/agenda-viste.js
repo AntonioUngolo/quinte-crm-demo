@@ -67,15 +67,17 @@ export function oraDaMinuti(min) {
 
 /**
  * Inizio e fine in minuti di una voce con orario, o null se va nella riga «tutto il giorno».
- * Vanno nella riga: le voci senza ora, quelle su più giorni e gli eventi (matrimoni e feste).
+ * Vanno nella riga: le voci senza ora e quelle su più giorni. Un evento con orario va nella griglia
+ * e resta nel suo giorno: se finisce dopo mezzanotte il blocco arriva alle 24:00 (come nell'app, 24.12).
  */
 export function intervallo(v) {
-  if (v.tipo === 'evento' || (v.dataFine && v.dataFine > v.data)) return null;
+  if (v.dataFine && v.dataFine > v.data) return null;
   const inizio = minuti(v.ora);
   if (inizio === null) return null;
   const fineScritta = minuti(v.oraFine);
   let fine = fineScritta !== null && fineScritta > inizio
     ? fineScritta
+    : v.tipo === 'evento' && fineScritta !== null ? MINUTI_GIORNO
     : inizio + (Number(v.durata) > 0 ? Number(v.durata) : DURATA_PREDEFINITA);
   fine = Math.min(fine, MINUTI_GIORNO);
   return { inizio, fine };

@@ -23,6 +23,7 @@ const VOCI = {
     { etichetta: 'Clienti', icona: 'user', hash: '#/clienti', pagine: ['clienti', 'cliente-scheda'] },
     { etichetta: 'Appuntamenti', icona: 'notebook', hash: '#/appuntamenti', pagine: ['appuntamenti'] },
     { etichetta: 'Service', icona: 'wrench', hash: '#/service', pagine: ['service'] },
+    { etichetta: 'Partner', icona: 'handshake', hash: '#/partner', pagine: ['partner'] },
     { etichetta: 'Finanze & Spese', icona: 'chart-bar', hash: '#/finanze', pagine: ['finanze'] },
     { etichetta: 'Opzioni', icona: 'sliders-horizontal', hash: '#/opzioni', pagine: ['opzioni'] },
   ],

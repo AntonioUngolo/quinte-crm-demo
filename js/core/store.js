@@ -2,7 +2,7 @@
 import { oggiISO } from './date.js';
 
 export const CHIAVE = 'quinte-demo';
-export const VERSIONE = 1;
+export const VERSIONE = 2; // 2: dati con band, partner, squadre, orari (i salvataggi vecchi ripartono)
 export const GIORNI_SCADENZA = 7;
 
 const MS_GIORNO = 86400000;

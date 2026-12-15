@@ -17,6 +17,7 @@ export const ROTTE = [
   { pattern: '#/chiese', pagina: 'chiese', ruolo: 'titolare' },
   { pattern: '#/appuntamenti', pagina: 'appuntamenti', ruolo: 'titolare' },
   { pattern: '#/service', pagina: 'service', ruolo: 'titolare' },
+  { pattern: '#/partner', pagina: 'partner', ruolo: 'titolare' },
   { pattern: '#/finanze', pagina: 'finanze', ruolo: 'titolare' },
   { pattern: '#/opzioni', pagina: 'opzioni', ruolo: 'titolare' },
 

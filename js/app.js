@@ -22,6 +22,7 @@ import { render as location } from './pagine/titolare/location.js';
 import { render as chiese } from './pagine/titolare/chiese.js';
 import { render as appuntamenti } from './pagine/titolare/appuntamenti.js';
 import { render as service } from './pagine/titolare/service.js';
+import { render as partner } from './pagine/titolare/partner.js';
 import { render as archivio } from './pagine/titolare/archivio.js';
 import { render as eventoChat } from './pagine/titolare/chat.js';
 import { render as opzioni } from './pagine/titolare/opzioni.js';
@@ -40,7 +41,7 @@ import { render as clienteProfilo } from './pagine/cliente/profilo.js';
 // Esempio: import { render as dashboard } from './pagine/titolare/dashboard.js'; poi { dashboard, ... }
 const PAGINE = { dashboard, eventi, 'evento-nuovo': eventoForm, 'evento-modifica': eventoForm, 'evento-scheda': eventoScheda, calendario, finanze,
   artisti, 'artista-scheda': artistaScheda, clienti, 'cliente-scheda': clienteScheda,
-  location, chiese, appuntamenti, service, archivio, 'evento-chat': eventoChat, opzioni,
+  location, chiese, appuntamenti, service, partner, archivio, 'evento-chat': eventoChat, opzioni,
   // Aree dei ruoli «Vedi come»: Location e Chiese filtrano i luoghi dell'artista e riusano paginaLuoghi.
   'artista-home': artistaHome, 'artista-eventi': artistaEventi, 'artista-evento': artistaEvento,
   'artista-calendario': artistaCalendario, 'artista-location': artistaLocation, 'artista-chiese': artistaChiese,

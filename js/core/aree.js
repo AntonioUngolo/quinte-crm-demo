@@ -1,7 +1,7 @@
 // Aree di Artista e Cliente: viste ridotte dei dati, costruite solo con i campi che quel ruolo può vedere.
 // Le pagine disegnano queste viste e non toccano mai gli eventi interi: così totale, margini, spese,
 // acconti e cachet degli altri non possono finire a schermo per errore.
-import { incassato, saldo } from './calcoli.js';
+import { incassato, saldo, testoMomenti, ordinaCast } from './calcoli.js';
 import { vociCalendario } from './calendario.js';
 
 const NASCOSTI_ARTISTA = ['Cancellato', 'Sospeso'];
@@ -24,7 +24,7 @@ function vistaIncarico(dati, e, c) {
     fascia: e.fascia,
     rito: e.rito || null,
     ...trovaLuoghi(dati, e),
-    momento: c.momento,
+    momento: testoMomenti(c),
     cachet: c.cachet || 0, // solo il suo
     dressCode: c.dressCode || '',
     statoIncarico: c.statoIncarico,
@@ -96,9 +96,9 @@ export function eventiCliente(dati, clienteId) {
 export function eventoCliente(dati, clienteId, eventoId) {
   const e = eventiDelCliente(dati, clienteId).find((x) => x.id === eventoId);
   if (!e) return null;
-  const artisti = (e.cast || []).map((c) => {
+  const artisti = ordinaCast(e.cast || [], dati.opzioni.momenti, dati.artisti).map((c) => {
     const a = dati.artisti.find((x) => x.id === c.artistaId);
-    return { nome: a ? a.nome : 'Artista', ruolo: a ? a.ruolo : '', momento: c.momento };
+    return { nome: a ? a.nome : 'Artista', ruolo: a ? a.ruolo : '', momento: testoMomenti(c) };
   });
   return {
     ...vistaClienteBreve(dati, e),

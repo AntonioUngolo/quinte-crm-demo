@@ -9,6 +9,8 @@ export const STATI_DA_CONFERMARE = ['Da ricontattare', 'In opzione', 'In trattat
 
 export const nomeLocation = (dati, id) => (dati.location.find((l) => l.id === id) || {}).nome || '';
 export const nomeCliente = (dati, id) => (dati.clienti.find((c) => c.id === id) || {}).nome || '';
+/** «dalle 11:00 alle 02:00», «dalle 11:00» o '' se l'evento non ha orario (resta «tutto il giorno»). */
+export const testoOrario = (e) => (!e.ora ? '' : e.oraFine ? `dalle ${e.ora} alle ${e.oraFine}` : `dalle ${e.ora}`);
 
 /** Eventi non archiviati, dal più vicino al più lontano. */
 export function eventiAttivi(dati) {

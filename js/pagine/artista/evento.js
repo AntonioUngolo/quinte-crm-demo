@@ -32,7 +32,7 @@ export function render(ctx) {
     h('div', { class: 'scheda-sezione' },
       h('div', { class: 'griglia-due' },
         card('Il tuo incarico', h('dl', { class: 'dati' },
-          riga('Momento', i.momento),
+          riga('Momenti', i.momento),
           riga('Il tuo cachet', euro(i.cachet)),
           riga('Dress code', i.dressCode),
           riga('Risposta', badgeStato(i.statoIncarico)))),

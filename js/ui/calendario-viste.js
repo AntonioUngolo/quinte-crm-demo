@@ -27,6 +27,8 @@ export function giornoSenzaAnno(iso) {
 /** Orario di una voce per elenchi e anteprime. */
 export function orarioVoce(v) {
   const t = intervallo(v);
+  // Evento che finisce dopo mezzanotte: il blocco si ferma alle 24, il testo dice l'ora vera.
+  if (t && t.fine === MINUTI_GIORNO && v.tipo === 'evento' && v.oraFine) return `${oraDaMinuti(t.inizio)} – ${v.oraFine}`;
   if (t) return `${oraDaMinuti(t.inizio)} – ${oraDaMinuti(t.fine === MINUTI_GIORNO ? MINUTI_GIORNO - 1 : t.fine)}`;
   if (v.dataFine && v.dataFine > v.data) return `Dal ${formatoBreve(v.data)} al ${formatoBreve(v.dataFine)}`;
   if (v.tipo === 'evento' && v.fascia) return v.fascia;

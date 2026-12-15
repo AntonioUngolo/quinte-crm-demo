@@ -7,6 +7,25 @@ const anno = (iso) => Number(iso.slice(0, 4));
 const mese = (iso) => Number(iso.slice(5, 7));
 const arrotonda = (n) => Math.round(n * 100) / 100;
 
+/** Momenti di un incarico: uno o più, con un solo compenso (i salvataggi vecchi hanno `momento`). */
+export const momentiIncarico = (c) => c.momenti || (c.momento ? [c.momento] : []);
+export const testoMomenti = (c) => momentiIncarico(c).join(', ');
+
+/**
+ * Cast in ordine di esibizione: primo momento secondo l'ordine delle Opzioni, poi ruolo, poi nome.
+ * Gli incarichi senza momento vanno in fondo.
+ */
+export function ordinaCast(cast, momentiOpzioni, artisti) {
+  const pos = (c) => Math.min(...momentiIncarico(c).map((m) => {
+    const i = momentiOpzioni.indexOf(m);
+    return i < 0 ? 999 : i;
+  }), 999);
+  const art = (c) => artisti.find((a) => a.id === c.artistaId) || {};
+  return [...cast].sort((x, y) => pos(x) - pos(y)
+    || (art(x).ruolo || '').localeCompare(art(y).ruolo || '', 'it')
+    || (art(x).nome || '').localeCompare(art(y).nome || '', 'it'));
+}
+
 export const totaleCachet = (evento) => arrotonda(somma((evento.cast || []).map((c) => c.cachet || 0)));
 export const margineCast = (evento) => arrotonda(evento.totale - totaleCachet(evento));
 export const speseEvento = (dati, eventoId) => dati.spese.filter((s) => s.eventoId === eventoId);

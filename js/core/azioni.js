@@ -50,12 +50,12 @@ const idCachet = (eventoId, artistaId) => `sc-${eventoId}-${artistaId}`;
 const trovaCachet = (dati, eventoId, artistaId) =>
   dati.spese.find((s) => s.origine === 'cachet' && s.eventoId === eventoId && s.artistaId === artistaId);
 
-export function assegnaArtista(dati, eventoId, { artistaId, momento, cachet, dressCode }) {
+export function assegnaArtista(dati, eventoId, { artistaId, momenti, momento, cachet, dressCode }) {
   if (artistaId !== ID_ARTISTA_DEMO) return false;
   const e = trovaEvento(dati, eventoId);
   const artista = dati.artisti.find((a) => a.id === artistaId);
   if (!e || !artista || e.cast.some((c) => c.artistaId === artistaId)) return false;
-  e.cast.push({ artistaId, momento, cachet, dressCode, statoIncarico: 'In attesa' });
+  e.cast.push({ artistaId, momenti: momenti || (momento ? [momento] : []), cachet, dressCode, statoIncarico: 'In attesa' });
   dati.spese.push({
     id: idCachet(eventoId, artistaId), data: e.data, voce: 'Cachet · ' + artista.nome, categoria: 'Cachet',
     importo: cachet, eventoId, origine: 'cachet', artistaId,

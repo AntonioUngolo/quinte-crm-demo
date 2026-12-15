@@ -7,6 +7,8 @@ import { euro } from '../../core/numeri.js';
 import { formatoLungo, formatoBreve, giorniTra, oggiISO } from '../../core/date.js';
 import { nomeLocation, nomeCliente } from './eventi.js';
 import { disegnaCast } from './evento-cast.js';
+import { partnerEvento, feeEvento } from './partner.js';
+import { testoOrario } from './eventi.js';
 
 export const SEZIONI = [
   { id: 'panoramica', etichetta: 'Panoramica' },
@@ -42,6 +44,8 @@ function panoramica(ctx, e) {
   const location = dati.location.find((l) => l.id === e.locationId);
   const chiesa = dati.chiese.find((c) => c.id === e.chiesaId);
   const cerimonia = e.tipo === 'Matrimonio' || e.tipo === 'Cerimonia';
+  const partner = partnerEvento(dati, e);
+  const fee = feeEvento(dati, e);
   return h('div', { class: 'scheda-sezione' },
     h('div', { class: 'griglia-due' },
       card('Dati dell’evento',
@@ -51,9 +55,11 @@ function panoramica(ctx, e) {
           riga('Data', e.data ? formatoLungo(e.data) : ''),
           riga('Giorni mancanti', giorniMancanti(e.data)),
           riga('Fascia', e.fascia),
+          riga('Orario', testoOrario(e)),
           riga('Invitati', e.invitati ? String(e.invitati) : ''),
           riga('Referente', e.referente),
-          riga('Provenienza', e.provenienza),
+          riga('Provenienza', partner ? `${partner.tipo} · ${partner.nome}` : e.provenienza),
+          partner ? riga('Fee partner', fee ? `${euro(fee)}, tra le spese dell’evento` : 'Da inserire') : null,
           riga('SIAE', e.siae ? 'Sì' : 'No'))),
       card('Luogo e cliente',
         h('dl', { class: 'dati' },
@@ -145,7 +151,15 @@ function allestimento(ctx, e) {
       azioni: [bottoneSolaLettura('Assegna service', ctx, { variante: 'secondario', icona: 'user-plus' })],
     },
     service
-      ? h('dl', { class: 'dati' }, riga('Service', service.nome), riga('Referente', service.referente), riga('Telefono', service.telefono))
+      ? h('div', {},
+        h('dl', { class: 'dati' },
+          riga('Service', service.artistaId ? `${service.nome} · DJ, fa anche service` : service.nome),
+          riga('Referente', service.referente), riga('Telefono', service.telefono)),
+        (service.squadra || []).length > 1
+          ? h('div', { class: 'squadra' },
+            h('h3', { class: 'squadra-titolo' }, 'La squadra'),
+            h('ul', { class: 'etichette-lista' }, service.squadra.map((m) => h('li', { class: 'etichetta-lista' }, `${m.nome} · ${m.ruolo}`))))
+          : null)
       : statoVuoto('Nessun service assegnato a questo evento.', 'speaker-high')),
     card({
       titolo: 'Allestimento', sottotitolo: 'Zone e allestimenti richiesti per l’evento.',

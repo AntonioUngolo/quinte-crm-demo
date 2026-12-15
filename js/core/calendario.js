@@ -16,6 +16,8 @@ export function vociCalendario(dati, { artistaId = null } = {}) {
       id: e.id, data: e.data, titolo: e.titolo || 'Senza titolo', tipo: 'evento',
       hash: `#/eventi/${encodeURIComponent(e.id)}`, daUtente: !!e.daUtente,
       ...(e.fascia ? { fascia: e.fascia } : {}),
+      ...(e.ora ? { ora: e.ora } : {}),
+      ...(e.ora && e.oraFine ? { oraFine: e.oraFine } : {}),
     }));
   if (artistaId) return voci;
   for (const a of dati.appuntamenti || []) {

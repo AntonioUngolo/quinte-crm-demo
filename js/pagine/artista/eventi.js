@@ -14,7 +14,7 @@ export const colonneIncarichi = [
       h('span', { class: 'cella-evento-sotto' }, i.location ? i.location.nome : 'Location da definire')),
   },
   { titolo: 'Data', valore: (i) => (i.data ? formatoBreve(i.data) : 'Da definire') },
-  { titolo: 'Momento', valore: (i) => i.momento },
+  { titolo: 'Momenti', valore: (i) => i.momento },
   { titolo: 'Incarico', valore: (i) => badgeStato(i.statoIncarico) },
   { titolo: 'Il tuo cachet', valore: (i) => euro(i.cachet), allinea: 'destra' },
 ];

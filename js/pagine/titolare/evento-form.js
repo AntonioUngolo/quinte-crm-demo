@@ -19,7 +19,8 @@ function stato0(dati, evento) {
     return {
       titolo: evento.titolo || '', tipo: evento.tipo || 'Matrimonio', stato: evento.stato || 'In opzione',
       referente: evento.referente || '', provenienza: evento.provenienza || '',
-      data: evento.data || '', fascia: evento.fascia || 'Cena', locationId: evento.locationId || '',
+      data: evento.data || '', ora: evento.ora || '', oraFine: evento.oraFine || '',
+      fascia: evento.fascia || 'Cena', locationId: evento.locationId || '',
       invitati: evento.invitati ? String(evento.invitati) : '',
       clienteId: evento.clienteId || '', rito: evento.rito || '', chiesaId: evento.chiesaId || '',
       totale: evento.totale ? testoImporto(evento.totale) : '',
@@ -30,7 +31,7 @@ function stato0(dati, evento) {
   const cliente = dati.clienti.some((c) => c.id === ID_CLIENTE_DEMO) ? ID_CLIENTE_DEMO : '';
   return {
     titolo: '', tipo: 'Matrimonio', stato: 'In opzione', referente: '', provenienza: '',
-    data: '', fascia: 'Cena', locationId: '', invitati: '', clienteId: cliente, rito: '', chiesaId: '',
+    data: '', ora: '', oraFine: '', fascia: 'Cena', locationId: '', invitati: '', clienteId: cliente, rito: '', chiesaId: '',
     totale: '', acconti: [], note: '',
   };
 }
@@ -41,6 +42,9 @@ function valida(v) {
   const campi = {};
   if (!v.titolo.trim()) errori.titolo = 'Scrivi il titolo dell’evento.';
   if (!v.data) errori.data = 'Scegli la data dell’evento.';
+  // Orario facoltativo: basta l'inizio; una fine minore dell'inizio vuol dire dopo mezzanotte.
+  if (v.oraFine && !v.ora) errori.ora = 'Scrivi anche l’ora di inizio.';
+  else if (v.ora && v.ora === v.oraFine) errori.oraFine = 'La fine deve essere diversa dall’inizio.';
 
   const inv = v.invitati.trim();
   if (inv) {
@@ -74,7 +78,7 @@ function valida(v) {
     const cerimonia = TIPI_CERIMONIA.includes(v.tipo);
     Object.assign(campi, {
       titolo: v.titolo.trim(), tipo: v.tipo, stato: v.stato, referente: v.referente.trim(),
-      provenienza: v.provenienza, data: v.data, fascia: v.fascia, locationId: v.locationId || null,
+      provenienza: v.provenienza, data: v.data, ora: v.ora, oraFine: v.ora ? v.oraFine : '', fascia: v.fascia, locationId: v.locationId || null,
       invitati: inv ? Number(inv) : 0, clienteId: v.clienteId || null,
       rito: cerimonia && v.rito ? v.rito : null,
       chiesaId: cerimonia && v.rito === 'Religioso' && v.chiesaId ? v.chiesaId : null,
@@ -180,6 +184,8 @@ export function render(ctx) {
       sezione('Data e luogo', 'Quando e dove si svolge.',
         campo({ etichetta: 'Data', nome: 'data', tipo: 'date', valore: v.data, richiesto: true, errore: errori.data, attributi: attr('data') }),
         campo({ etichetta: 'Fascia', nome: 'fascia', tipo: 'select', valore: v.fascia, opzioni: FASCE, attributi: attr('fascia') }),
+        campo({ etichetta: 'Dalle', nome: 'ora', tipo: 'time', valore: v.ora, errore: errori.ora, aiuto: 'Facoltativo: lo vedi nel calendario', attributi: attr('ora') }),
+        campo({ etichetta: 'Alle', nome: 'oraFine', tipo: 'time', valore: v.oraFine, errore: errori.oraFine, aiuto: 'Anche dopo mezzanotte', attributi: attr('oraFine') }),
         campo({
           etichetta: 'Location', nome: 'locationId', tipo: 'select', valore: v.locationId, vuota: 'Da definire',
           opzioni: dati.location.map((l) => ({ valore: l.id, etichetta: `${l.nome}, ${l.citta}` })), attributi: attr('locationId'),

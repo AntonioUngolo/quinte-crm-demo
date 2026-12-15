@@ -3,27 +3,39 @@ import { h, icona } from '../../ui/dom.js';
 import { card, tabella, badgeStato, campo, statoVuoto } from '../../ui/componenti.js';
 import { apriFinestra } from '../../ui/popup.js';
 import { assegnaArtista, modificaIncarico, togliArtista, trovaEvento } from '../../core/azioni.js';
-import { totaleCachet, margineCast, senzaTotale } from '../../core/calcoli.js';
+import { totaleCachet, margineCast, senzaTotale, momentiIncarico, testoMomenti, ordinaCast } from '../../core/calcoli.js';
 import { leggiImporto, euro } from '../../core/numeri.js';
 import { ID_ARTISTA_DEMO } from '../../core/seed.js';
 
 const testoImporto = (n) => (n || n === 0 ? euro(n).replace('€ ', '') : '');
 const nomeArtista = (dati, id) => (dati.artisti.find((a) => a.id === id) || {}).nome || 'Artista';
 
-/** Momento di partenza: il primo momento dell'artista che esiste fra le opzioni. */
-function momentoIniziale(dati, artista) {
+/** Momenti di partenza: il primo momento dell'artista che esiste fra le opzioni. */
+function momentiIniziali(dati, artista) {
   const opzioni = dati.opzioni.momenti;
-  return (artista && artista.momenti.find((m) => opzioni.includes(m))) || opzioni[0] || '';
+  const primo = (artista && artista.momenti.find((m) => opzioni.includes(m))) || opzioni[0];
+  return primo ? [primo] : [];
 }
 
-/** Campi comuni (momento, cachet, dress code); restituisce i nodi e un lettore con validazione. */
+/** Momenti a spunta: l'artista può coprirne più d'uno con un solo compenso. */
+function sceltaMomenti(dati, scelti, errore) {
+  return h('fieldset', { class: ['roster', 'scelta-momenti', errore ? 'campo--errore' : null] },
+    h('legend', { class: 'campo-etichetta' }, 'Momenti'),
+    h('div', { class: 'scelta-momenti-elenco' }, dati.opzioni.momenti.map((m) => h('label', { class: 'scelta-momento' },
+      h('input', { type: 'checkbox', name: 'momenti', value: m, checked: scelti.includes(m) }), h('span', {}, m)))),
+    h('p', { class: 'campo-aiuto' }, 'Anche più di uno: il compenso resta uno solo.'),
+    errore ? h('p', { class: 'campo-errore' }, errore) : null);
+}
+
+/** Campi comuni (momenti, cachet, dress code); restituisce i nodi e un lettore con validazione. */
 function campiIncarico(dati, iniziali) {
+  let campoMomenti = sceltaMomenti(dati, iniziali.momenti);
   let campoCachet = campo({
     etichetta: 'Cachet (€)', nome: 'cachet', valore: iniziali.cachet, richiesto: true,
     attributi: { inputmode: 'decimal', autocomplete: 'off' },
   });
   const nodi = h('div', { class: 'incarico-campi' },
-    campo({ etichetta: 'Momento', nome: 'momento', tipo: 'select', valore: iniziali.momento, opzioni: dati.opzioni.momenti }),
+    campoMomenti,
     campoCachet,
     campo({
       etichetta: 'Dress code', nome: 'dressCode', valore: iniziali.dressCode, aiuto: 'Facoltativo',
@@ -33,6 +45,14 @@ function campiIncarico(dati, iniziali) {
   /** Legge il modulo; se il cachet non è valido mostra l'errore e restituisce null. */
   function leggi(form) {
     const el = form.elements;
+    const momenti = [...form.querySelectorAll('input[name="momenti"]:checked')].map((x) => x.value);
+    if (!momenti.length) {
+      const nuovo = sceltaMomenti(dati, [], 'Scegli almeno un momento.');
+      campoMomenti.replaceWith(nuovo);
+      campoMomenti = nuovo;
+      nuovo.querySelector('input').focus();
+      return null;
+    }
     const testo = el.cachet.value;
     const valore = leggiImporto(testo);
     if (valore === null) {
@@ -46,7 +66,7 @@ function campiIncarico(dati, iniziali) {
       nuovo.querySelector('[name="cachet"]').focus();
       return null;
     }
-    return { momento: el.momento.value, cachet: valore, dressCode: el.dressCode.value.trim() };
+    return { momenti, cachet: valore, dressCode: el.dressCode.value.trim() };
   }
   return { nodi, leggi };
 }
@@ -56,7 +76,7 @@ function finestraAggiungi(ctx, evento) {
   const demo = dati.artisti.find((a) => a.id === ID_ARTISTA_DEMO);
   const nomeDemo = demo ? demo.nome : 'l’artista della demo';
   const { nodi, leggi } = campiIncarico(dati, {
-    momento: momentoIniziale(dati, demo), cachet: demo ? testoImporto(demo.cachetStandard) : '', dressCode: '',
+    momenti: momentiIniziali(dati, demo), cachet: demo ? testoImporto(demo.cachetStandard) : '', dressCode: '',
   });
 
   const roster = dati.artisti.map((a) => {
@@ -74,7 +94,7 @@ function finestraAggiungi(ctx, evento) {
     titolo: 'Aggiungi artista al cast',
     classe: 'finestra--larga',
     corpo: h('div', { class: 'incarico-form' },
-      h('p', { class: 'incarico-intro' }, 'Scegli l’artista, il momento dell’evento e il cachet. Il cachet diventa anche una spesa dell’evento.'),
+      h('p', { class: 'incarico-intro' }, 'Scegli l’artista, i momenti dell’evento e il cachet. Il cachet diventa anche una spesa dell’evento.'),
       h('fieldset', { class: 'roster' },
         h('legend', { class: 'campo-etichetta' }, 'Artista'),
         h('div', { class: 'roster-elenco' }, roster)),
@@ -98,7 +118,7 @@ function finestraModifica(ctx, evento, inc) {
   const { dati } = ctx;
   const nome = nomeArtista(dati, inc.artistaId);
   const { nodi, leggi } = campiIncarico(dati, {
-    momento: inc.momento, cachet: testoImporto(inc.cachet), dressCode: inc.dressCode || '',
+    momenti: momentiIncarico(inc), cachet: testoImporto(inc.cachet), dressCode: inc.dressCode || '',
   });
   apriFinestra({
     titolo: `Modifica incarico di ${nome}`,
@@ -122,7 +142,7 @@ function finestraGiaNelCast(ctx, evento, inc) {
   const nome = nomeArtista(ctx.dati, inc.artistaId);
   apriFinestra({
     titolo: 'Artista già nel cast',
-    corpo: `Nella demo puoi assegnare solo ${nome}, ed è già nel cast di questo evento. Puoi modificarne momento, cachet o dress code.`,
+    corpo: `Nella demo puoi assegnare solo ${nome}, ed è già nel cast di questo evento. Puoi modificarne momenti, cachet o dress code.`,
     azioni: [
       { etichetta: 'Chiudi', variante: 'secondario' },
       { etichetta: 'Modifica incarico', variante: 'primario', azione: (chiudi) => { chiudi(); finestraModifica(ctx, evento, inc); } },
@@ -141,9 +161,16 @@ async function rimuovi(ctx, evento, inc) {
   queueMicrotask(() => document.querySelector('[data-fuoco="cast-aggiungi"]')?.focus());
 }
 
+/** Formazione della band nell'evento: ogni membro con i suoi momenti (il compenso è quello della band). */
+function formazione(c) {
+  return h('ul', { class: 'formazione', 'aria-label': 'Formazione della band' }, c.formazione.map((m) => h('li', { class: 'formazione-membro' },
+    h('span', { class: 'formazione-nome' }, m.nome, m.capobanda ? ' · capobanda' : ''),
+    h('span', { class: 'formazione-sotto' }, `${m.ruolo} · ${m.momenti.join(', ')}`))));
+}
+
 export function disegnaCast(ctx, evento) {
   const { dati } = ctx;
-  const cast = evento.cast || [];
+  const cast = ordinaCast(evento.cast || [], dati.opzioni.momenti, dati.artisti);
   const demoInCast = cast.find((c) => c.artistaId === ID_ARTISTA_DEMO);
 
   const aggiungi = h('button', {
@@ -164,10 +191,11 @@ export function disegnaCast(ctx, evento) {
         const a = dati.artisti.find((x) => x.id === c.artistaId);
         return h('div', { class: 'cella-evento' },
           h('span', { class: 'cella-evento-titolo' }, a ? a.nome : 'Artista'),
-          h('span', { class: 'cella-evento-sotto' }, a ? a.ruolo : ''));
+          h('span', { class: 'cella-evento-sotto' }, a ? a.ruolo : ''),
+          c.formazione ? formazione(c) : null);
       },
     },
-    { titolo: 'Momento', valore: (c) => c.momento || 'Da definire' },
+    { titolo: 'Momenti', valore: (c) => testoMomenti(c) || 'Da definire' },
     { titolo: 'Cachet', valore: (c) => euro(c.cachet), allinea: 'destra' },
     { titolo: 'Dress code', valore: (c) => c.dressCode || 'Non impostato' },
     { titolo: 'Stato', valore: (c) => badgeStato(c.statoIncarico || 'In attesa') },
@@ -207,7 +235,7 @@ export function disegnaCast(ctx, evento) {
   return h('div', { class: 'scheda-sezione' },
     card({
       titolo: 'Cast artistico', conteggio: cast.length, piatto: true,
-      sottotitolo: demoInCast ? 'Gli artisti assegnati a questo evento, con momento e cachet.' : 'Aggiungi gli artisti per ogni momento dell’evento.',
+      sottotitolo: demoInCast ? 'In ordine di esibizione, con momenti e cachet. Le band mostrano la loro formazione.' : 'Aggiungi gli artisti per ogni momento dell’evento.',
       azioni: [aggiungi],
     },
     cast.length

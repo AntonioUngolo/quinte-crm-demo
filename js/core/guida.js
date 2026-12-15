@@ -21,7 +21,7 @@ export const PASSI = [
   {
     id: 'cast',
     titolo: 'Componi il cast',
-    spiegazione: 'Assegna l\'artista della demo al tuo evento con momento e cachet.',
+    spiegazione: 'Assegna l\'artista della demo al tuo evento con i suoi momenti e il cachet.',
     destinazione: (dati) => {
       const e = ultimoEventoUtente(dati);
       return e ? `#/eventi/${encodeURIComponent(e.id)}?sezione=cast` : '#/eventi';

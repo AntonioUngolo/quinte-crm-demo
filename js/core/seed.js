@@ -6,8 +6,12 @@ export const ID_CLIENTE_DEMO = 'c-demo';
 
 const TIPI = ['Matrimonio', 'Cerimonia', 'Festa privata', 'Aziendale'];
 const STATI = ['Da ricontattare', 'In opzione', 'In trattativa', 'Confermato'];
-const MOMENTI = ['Cerimonia', 'Aperitivo', 'Sala'];
-const CATEGORIE_SPESE = ['Allestimento', 'Trasporto', 'SIAE', 'Stampa', 'Fitto', 'Utenze', 'Commercialista', 'Altro'];
+// I momenti sono nell'ordine della giornata: il cast si ordina così (ordine di esibizione).
+const MOMENTI = ['Cerimonia', 'Aperitivo', 'Sala', 'Primo ballo', 'Taglio torta'];
+const CATEGORIE_SPESE = ['Allestimento', 'Trasporto', 'SIAE', 'Fee partner', 'Stampa', 'Fitto', 'Utenze', 'Commercialista', 'Altro'];
+// «Pagamento» è fisso; con le altre voci il cliente non paga (niente acconti né contratto cliente).
+const ACCORDI = ['Pagamento', 'Omaggio'];
+const TIPI_PARTNER = ['Wedding planner', 'Fotografo'];
 
 // ---- Tabelle di base -------------------------------------------------------
 
@@ -16,10 +20,10 @@ const ARTISTI = [
   [ID_ARTISTA_DEMO, 'Chiara Valentini', 'Cantante', 'Effettivo', ['Cerimonia', 'Aperitivo', 'Sala'], 600],
   ['a1', 'Matteo Ferrante', 'Violino', 'Effettivo', ['Cerimonia', 'Aperitivo'], 450],
   ['a2', 'Luca Bernardi', 'Sassofono', 'Effettivo', ['Aperitivo', 'Sala'], 400],
-  ['a3', 'Nico Sartori', 'DJ', 'Effettivo', ['Sala'], 700],
+  ['a3', 'Nico Sartori', 'DJ', 'Effettivo', ['Sala', 'Primo ballo', 'Taglio torta'], 700],
   ['a4', 'Quartetto Aurora', 'Quartetto d\'archi', 'Effettivo', ['Cerimonia', 'Aperitivo'], 900],
   ['a5', 'I Cortile Blu', 'Band', 'Effettivo', ['Sala'], 1400],
-  ['a6', 'Elena Rizzo', 'Pianoforte', 'Effettivo', ['Cerimonia', 'Aperitivo'], 380],
+  ['a6', 'Elena Rizzo', 'Pianoforte', 'In esclusiva', ['Cerimonia', 'Aperitivo'], 380],
   ['a7', 'Sofia Landi', 'Arpa', 'Occasionale', ['Cerimonia'], 420],
   ['a8', 'Paolo Greco', 'Tecnico audio', 'Effettivo', ['Cerimonia', 'Aperitivo', 'Sala'], 250],
   ['a9', 'Marta Colombo', 'Cantante', 'Occasionale', ['Cerimonia', 'Sala'], 550],
@@ -43,13 +47,36 @@ const CLIENTI = [
   ['c9', 'Beatrice Longo e Pietro Amato', 'Wedding planner'],
 ];
 
+// Membri della band (senza accesso all'app, tranne chi è già un artista del roster).
+// [nome, ruolo, artistaId | null, capobanda]
+const MEMBRI_BAND = {
+  a5: [
+    ['Giulia Serra', 'Voce', null, true],
+    ['Marco Ruggeri', 'Chitarra', null, false],
+    ['Simone Bassi', 'Basso', null, false],
+    ['Teo Martini', 'Batteria', null, false],
+    ['Luca Bernardi', 'Sassofono', 'a2', false],
+  ],
+};
+
+// Fee di un partner: in percentuale sul totale dell'evento o fissa.
+const fee = (tipo, valore) => ({ tipo, valore });
+
+// [id, nome, città, indirizzo, fee se la location è partner]
 const LOCATION = [
   ['l1', 'Villa dei Cedri', 'Bergamo', 'Via dei Cedri 12'],
-  ['l2', 'Tenuta Monteverde', 'Siena', 'Strada del Poggio 5'],
+  ['l2', 'Tenuta Monteverde', 'Siena', 'Strada del Poggio 5', fee('percentuale', 5)],
   ['l3', 'Castello di Rivalta', 'Piacenza', 'Via Castello 1'],
   ['l4', 'Borgo dei Limoni', 'Salerno', 'Via Lungomare 88'],
-  ['l5', 'Hotel Parco del Lago', 'Como', 'Viale dei Tigli 20'],
+  ['l5', 'Hotel Parco del Lago', 'Como', 'Viale dei Tigli 20', fee('fissa', 200)],
   ['l6', 'Cascina Sant\'Aurelio', 'Verona', 'Via dei Fienili 3'],
+];
+
+// Partner senza account: wedding planner, fotografi. [id, nome, tipo, telefono, fee]
+const PARTNER = [
+  ['pt1', 'Giada Ferretti Eventi', 'Wedding planner', '+39 333 000 0401', fee('percentuale', 10)],
+  ['pt2', 'Atelier Nozze Bianchi', 'Wedding planner', '+39 333 000 0402', fee('fissa', 300)],
+  ['pt3', 'Studio Fotografico Lume', 'Fotografo', '+39 333 000 0403', fee('fissa', 150)],
 ];
 
 const CHIESE = [
@@ -59,61 +86,66 @@ const CHIESE = [
   ['ch4', 'Santuario della Madonna del Lago', 'Como', 'Via del Santuario 7'],
 ];
 
+// [id, nome, referente, telefono, squadra [[nome, ruolo]], artistaId se è un artista che fa anche service]
+// Il primo della squadra è il caposquadra.
 const SERVICE = [
-  ['sv1', 'Luci e Suoni Nord', 'Roberto Pozzi', '+39 333 000 0201'],
-  ['sv2', 'Stage Eventi', 'Silvia Farina', '+39 333 000 0202'],
-  ['sv3', 'AudioPro Service', 'Gianni Barone', '+39 333 000 0203'],
+  ['sv1', 'Luci e Suoni Nord', 'Roberto Pozzi', '+39 333 000 0201', [['Roberto Pozzi', 'Caposquadra'], ['Ivan Moro', 'Fonico'], ['Dario Russo', 'Tecnico luci']]],
+  ['sv2', 'Stage Eventi', 'Silvia Farina', '+39 333 000 0202', [['Silvia Farina', 'Caposquadra'], ['Luca Pini', 'Tecnico luci']]],
+  ['sv3', 'AudioPro Service', 'Gianni Barone', '+39 333 000 0203', [['Gianni Barone', 'Caposquadra'], ['Enrico Gallo', 'Fonico'], ['Mattia Leone', 'Tecnico luci'], ['Alessio Fumagalli', 'Palco']]],
+  ['sv4', 'Nico Sartori', 'Nico Sartori', '+39 333 000 1103', [['Nico Sartori', 'Caposquadra']], 'a3'],
 ];
 
 // ---- Eventi ----------------------------------------------------------------
 
-const inc = (artistaId, momento, cachet, stato = 'Accettato', dressCode = 'Abito scuro') =>
-  ({ artistaId, momento, cachet, dressCode, statoIncarico: stato });
+// Un incarico copre uno o più momenti con un solo compenso.
+const inc = (artistaId, momenti, cachet, stato = 'Accettato', dressCode = 'Abito scuro') =>
+  ({ artistaId, momenti: [].concat(momenti), cachet, dressCode, statoIncarico: stato });
 const brani = (momento, ...b) => ({ momento, brani: b });
 const doc = (tipo, stato) => ({ tipo, stato });
 
 // Ogni riga: offset in giorni da oggi + i campi dell'evento (il resto ha valori di base).
 const EVENTI = [
-  { id: 'e1', off: 5, titolo: 'Cena di fine anno Ferri e Associati', tipo: 'Aziendale', stato: 'Confermato', fascia: 'Cena', invitati: 80, locationId: 'l5', clienteId: 'c3', provenienza: 'Diretto', referente: 'Dott.ssa Ferri', totale: 4800, acconti: [[2400, -30]], serviceId: 'sv1', note: 'Musica di sottofondo e brindisi finale.',
+  { id: 'e1', off: 5, ora: '20:00', oraFine: '23:30', titolo: 'Cena di fine anno Ferri e Associati', tipo: 'Aziendale', stato: 'Confermato', fascia: 'Cena', invitati: 80, locationId: 'l5', clienteId: 'c3', provenienza: 'Diretto', referente: 'Dott.ssa Ferri', totale: 4800, acconti: [[2400, -30]], serviceId: 'sv1', note: 'Musica di sottofondo e brindisi finale.',
     cast: [inc('a13', 'Sala', 1100)], musica: [brani('Sala', 'Fly Me to the Moon', 'Misty', 'La vie en rose')], contratti: [doc('Contratto cliente', 'Firmato'), doc('Contratto artisti', 'Firmato')] },
-  { id: 'e2', off: 21, titolo: 'Compleanno 50 anni di Luisa Donati', tipo: 'Festa privata', stato: 'Confermato', fascia: 'Cena', invitati: 60, locationId: 'l6', clienteId: 'c4', provenienza: 'Passaparola', referente: 'Luisa Donati', totale: 3600, acconti: [[1000, -20]], serviceId: 'sv2', siae: true,
+  { id: 'e2', off: 21, ora: '20:30', oraFine: '01:00', titolo: 'Compleanno 50 anni di Luisa Donati', tipo: 'Festa privata', stato: 'Confermato', fascia: 'Cena', invitati: 60, locationId: 'l6', clienteId: 'c4', provenienza: 'Passaparola', referente: 'Luisa Donati', totale: 3600, acconti: [[1000, -20]], serviceId: 'sv2', siae: true,
     cast: [inc('a3', 'Sala', 700), inc('a2', 'Aperitivo', 400)], musica: [brani('Aperitivo', 'Take Five', 'Girl from Ipanema')], contratti: [doc('Contratto cliente', 'Firmato')] },
-  { id: 'e3', off: 40, titolo: 'Matrimonio Pellegrini Riva', tipo: 'Matrimonio', stato: 'In trattativa', fascia: 'Pranzo', invitati: 110, locationId: 'l1', chiesaId: 'ch1', rito: 'Religioso', clienteId: 'c1', provenienza: 'Passaparola', referente: 'Giorgia Pellegrini', totale: 8500, acconti: [],
-    cast: [inc('a1', 'Cerimonia', 450, 'In attesa'), inc('a5', 'Sala', 1400, 'In attesa')] },
-  { id: 'e4', off: 62, titolo: 'Matrimonio Conti Testa', tipo: 'Matrimonio', stato: 'Confermato', fascia: 'Pranzo', invitati: 130, locationId: 'l2', chiesaId: 'ch2', rito: 'Religioso', clienteId: 'c2', provenienza: 'Location', referente: 'Elisa Conti', totale: 9800, acconti: [[3000, -45], [2000, -10]], serviceId: 'sv3', siae: true,
+  { id: 'e3', off: 40, ora: '11:00', oraFine: '19:00', titolo: 'Matrimonio Pellegrini Riva', tipo: 'Matrimonio', stato: 'In trattativa', fascia: 'Pranzo', invitati: 110, locationId: 'l1', chiesaId: 'ch1', rito: 'Religioso', clienteId: 'c1', provenienza: 'Passaparola', referente: 'Giorgia Pellegrini', totale: 8500, acconti: [],
+    cast: [inc('a5', 'Sala', 1400, 'In attesa'), inc('a1', 'Cerimonia', 450, 'In attesa')],
+    band: { a2: ['Aperitivo', 'Sala'] } },
+  { id: 'e4', off: 62, ora: '11:00', oraFine: '02:00', partner: ['Location', 'l2'], titolo: 'Matrimonio Conti Testa', tipo: 'Matrimonio', stato: 'Confermato', fascia: 'Pranzo', invitati: 130, locationId: 'l2', chiesaId: 'ch2', rito: 'Religioso', clienteId: 'c2', provenienza: 'Location', referente: 'Elisa Conti', totale: 9800, acconti: [[3000, -45], [2000, -10]], serviceId: 'sv3', siae: true,
     note: 'Ingresso sposi con brano scelto dagli sposi.',
-    cast: [inc(ID_ARTISTA_DEMO, 'Cerimonia', 600, 'Accettato', 'Abito lungo chiaro'), inc('a4', 'Aperitivo', 900), inc('a3', 'Sala', 700)],
+    cast: [inc(ID_ARTISTA_DEMO, 'Cerimonia', 600, 'Accettato', 'Abito lungo chiaro'), inc('a4', 'Aperitivo', 900), inc('a3', ['Sala', 'Primo ballo', 'Taglio torta'], 700)],
     musica: [brani('Cerimonia', 'Ave Maria', 'Canon in D', 'Marcia nuziale'), brani('Aperitivo', 'Perfect', 'Can\'t Help Falling in Love')],
     contratti: [doc('Contratto cliente', 'Firmato'), doc('Contratto artisti', 'Da firmare')] },
-  { id: 'e5', off: 85, titolo: 'Cerimonia Orlando Gatti', tipo: 'Cerimonia', stato: 'Confermato', fascia: 'Pranzo', invitati: 45, locationId: 'l4', chiesaId: 'ch3', rito: 'Religioso', clienteId: 'c5', provenienza: 'Wedding planner', referente: 'Valentina Orlando', totale: 2900, acconti: [[900, -15]],
+  { id: 'e5', off: 85, ora: '10:30', oraFine: '16:00', partner: ['Wedding planner', 'pt1'], titolo: 'Cerimonia Orlando Gatti', tipo: 'Cerimonia', stato: 'Confermato', fascia: 'Pranzo', invitati: 45, locationId: 'l4', chiesaId: 'ch3', rito: 'Religioso', clienteId: 'c5', provenienza: 'Wedding planner', referente: 'Valentina Orlando', totale: 2900, acconti: [[900, -15]],
     cast: [inc('a7', 'Cerimonia', 420), inc('a11', 'Cerimonia', 280)],
     musica: [brani('Cerimonia', 'Ave Maria di Schubert', 'Jesu, Joy of Man\'s Desiring')], contratti: [doc('Contratto cliente', 'Firmato')] },
-  { id: 'e6', off: 100, titolo: 'Matrimonio Basile Neri', tipo: 'Matrimonio', stato: 'In opzione', fascia: 'Cena', invitati: 90, locationId: 'l3', clienteId: 'c7', rito: 'Civile', provenienza: 'Instagram', referente: 'Ilaria Basile', totale: 7200, acconti: [], note: 'Data in opzione fino a fine mese.',
+  { id: 'e6', off: 100, ora: '19:00', oraFine: '01:00', titolo: 'Matrimonio Basile Neri', tipo: 'Matrimonio', stato: 'In opzione', fascia: 'Cena', invitati: 90, locationId: 'l3', clienteId: 'c7', rito: 'Civile', provenienza: 'Instagram', referente: 'Ilaria Basile', totale: 7200, acconti: [], note: 'Data in opzione fino a fine mese.',
     storicoDate: [[-30, 'Data richiesta inizialmente un mese prima, la location era occupata']],
     cast: [inc('a6', 'Aperitivo', 380, 'In attesa')] },
-  { id: 'e7', off: 118, titolo: 'Matrimonio Moretti Sala', tipo: 'Matrimonio', stato: 'Confermato', fascia: 'Pranzo', invitati: 100, locationId: 'l1', chiesaId: 'ch1', rito: 'Religioso', clienteId: ID_CLIENTE_DEMO, provenienza: 'Instagram', referente: 'Francesca Moretti', totale: 7600, acconti: [[2500, -25]], serviceId: 'sv1', siae: true,
+  { id: 'e7', off: 118, ora: '11:30', oraFine: '01:00', titolo: 'Matrimonio Moretti Sala', tipo: 'Matrimonio', stato: 'Confermato', fascia: 'Pranzo', invitati: 100, locationId: 'l1', chiesaId: 'ch1', rito: 'Religioso', clienteId: ID_CLIENTE_DEMO, provenienza: 'Instagram', referente: 'Francesca Moretti', totale: 7600, acconti: [[2500, -25]], serviceId: 'sv1', siae: true,
     note: 'Gli sposi vogliono un aperitivo in giardino con musica dal vivo.',
-    cast: [inc(ID_ARTISTA_DEMO, 'Aperitivo', 600, 'In attesa', 'Abito elegante colori chiari'), inc('a1', 'Cerimonia', 450), inc('a2', 'Sala', 400)],
+    cast: [inc('a2', 'Sala', 400), inc(ID_ARTISTA_DEMO, ['Cerimonia', 'Aperitivo'], 600, 'In attesa', 'Abito elegante colori chiari'), inc('a1', 'Cerimonia', 450)],
     musica: [brani('Cerimonia', 'Ave Maria', 'Hallelujah'), brani('Aperitivo', 'La vita e bella', 'Bésame mucho'), brani('Sala', 'Primo ballo: Perfect')],
     contratti: [doc('Contratto cliente', 'Firmato'), doc('Contratto artisti', 'Da firmare'), doc('Liberatoria SIAE', 'Inviato')] },
-  { id: 'e8', off: 135, titolo: 'Matrimonio Longo Amato', tipo: 'Matrimonio', stato: 'Da ricontattare', fascia: 'Pranzo', invitati: 120, locationId: 'l2', clienteId: 'c9', provenienza: 'Wedding planner', referente: 'Beatrice Longo', totale: 0, acconti: [], note: 'Primo contatto dalla wedding planner, da richiamare.' },
-  { id: 'e9', off: 150, titolo: 'Festa dei 18 anni di Matilde Zanetti', tipo: 'Festa privata', stato: 'In opzione', fascia: 'Cena', invitati: 70, locationId: 'l5', clienteId: 'c8', provenienza: 'Passaparola', referente: 'Paolo Zanetti', totale: 3200, acconti: [],
+  { id: 'e8', off: 135, partner: ['Wedding planner', 'pt2'], titolo: 'Matrimonio Longo Amato', tipo: 'Matrimonio', stato: 'Da ricontattare', fascia: 'Pranzo', invitati: 120, locationId: 'l2', clienteId: 'c9', provenienza: 'Wedding planner', referente: 'Beatrice Longo', totale: 0, acconti: [], note: 'Primo contatto dalla wedding planner, da richiamare.' },
+  { id: 'e9', off: 150, ora: '21:00', oraFine: '02:00', partner: ['Fotografo', 'pt3'], serviceId: 'sv4', titolo: 'Festa dei 18 anni di Matilde Zanetti', tipo: 'Festa privata', stato: 'In opzione', fascia: 'Cena', invitati: 70, locationId: 'l5', clienteId: 'c8', provenienza: 'Fotografo', referente: 'Paolo Zanetti', totale: 3200, acconti: [],
     cast: [inc('a3', 'Sala', 700, 'In attesa')] },
-  { id: 'e10', off: 165, titolo: 'Matrimonio sul mare Orlando', tipo: 'Matrimonio', stato: 'In trattativa', fascia: 'Cena', invitati: 140, locationId: 'l4', chiesaId: 'ch3', rito: 'Religioso', clienteId: 'c5', provenienza: 'Wedding planner', referente: 'Valentina Orlando', totale: 11500, acconti: [],
+  { id: 'e10', off: 165, ora: '18:30', oraFine: '01:30', partner: ['Wedding planner', 'pt1'], titolo: 'Matrimonio sul mare Orlando', tipo: 'Matrimonio', stato: 'In trattativa', fascia: 'Cena', invitati: 140, locationId: 'l4', chiesaId: 'ch3', rito: 'Religioso', clienteId: 'c5', provenienza: 'Wedding planner', referente: 'Valentina Orlando', totale: 11500, acconti: [],
     cast: [inc('a13', 'Aperitivo', 1100, 'In attesa'), inc('a5', 'Sala', 1400, 'In attesa')] },
-  { id: 'e11', off: 175, titolo: 'Presentazione vini Cantina Valmora', tipo: 'Aziendale', stato: 'Confermato', fascia: 'Pranzo', invitati: 50, locationId: 'l6', clienteId: 'c6', provenienza: 'Diretto', referente: 'Ufficio eventi Valmora', totale: 2600, acconti: [[800, -5]], serviceId: 'sv2',
+  { id: 'e11', off: 175, ora: '12:00', oraFine: '15:00', titolo: 'Presentazione vini Cantina Valmora', tipo: 'Aziendale', stato: 'Confermato', fascia: 'Pranzo', invitati: 50, locationId: 'l6', clienteId: 'c6', provenienza: 'Diretto', referente: 'Ufficio eventi Valmora', totale: 2600, acconti: [[800, -5]], serviceId: 'sv2',
     cast: [inc('a10', 'Aperitivo', 300), inc('a12', 'Aperitivo', 320)], musica: [brani('Aperitivo', 'Volare', 'Estate')], contratti: [doc('Contratto cliente', 'Firmato')] },
   { id: 'e12', off: 182, titolo: 'Matrimonio Pellegrini cugini', tipo: 'Matrimonio', stato: 'Da ricontattare', fascia: 'Pranzo', invitati: 95, locationId: 'l1', clienteId: 'c1', rito: 'Civile', provenienza: 'Passaparola', referente: 'Giorgia Pellegrini', totale: 0, acconti: [] },
   // Archivi: sospeso e cancellato
   { id: 'e13', off: 70, titolo: 'Anniversario di nozze Donati', tipo: 'Festa privata', stato: 'Sospeso', fascia: 'Cena', invitati: 40, locationId: 'l6', clienteId: 'c4', provenienza: 'Passaparola', referente: 'Luisa Donati', totale: 2200, acconti: [[500, -12]], note: 'Sospeso in attesa che la famiglia confermi la data.' },
   { id: 'e14', off: 90, titolo: 'Brindisi aziendale di primavera', tipo: 'Aziendale', stato: 'Cancellato', fascia: 'Pranzo', invitati: 35, locationId: 'l5', clienteId: 'c3', provenienza: 'Diretto', referente: 'Dott.ssa Ferri', totale: 1800, acconti: [], note: 'Annullato dal cliente.' },
   // Completati
-  { id: 'e15', off: -20, titolo: 'Matrimonio Gatti Orlando', tipo: 'Matrimonio', stato: 'Completato', fascia: 'Pranzo', invitati: 105, locationId: 'l3', chiesaId: 'ch4', rito: 'Religioso', clienteId: 'c5', provenienza: 'Wedding planner', referente: 'Valentina Orlando', totale: 8900, acconti: [[3000, -140], [3000, -60], [2900, -21]], serviceId: 'sv3', siae: true,
-    cast: [inc('a4', 'Cerimonia', 900), inc('a13', 'Aperitivo', 1100), inc('a3', 'Sala', 700)], musica: [brani('Cerimonia', 'Canon in D')], contratti: [doc('Contratto cliente', 'Firmato'), doc('Contratto artisti', 'Firmato')] },
-  { id: 'e16', off: -55, titolo: 'Festa di laurea Riva', tipo: 'Festa privata', stato: 'Completato', fascia: 'Cena', invitati: 55, locationId: 'l5', clienteId: 'c1', provenienza: 'Passaparola', referente: 'Tommaso Riva', totale: 2400, acconti: [[1200, -80], [1200, -56]],
+  { id: 'e15', off: -20, ora: '11:00', oraFine: '01:00', partner: ['Wedding planner', 'pt1'], titolo: 'Matrimonio Gatti Orlando', tipo: 'Matrimonio', stato: 'Completato', fascia: 'Pranzo', invitati: 105, locationId: 'l3', chiesaId: 'ch4', rito: 'Religioso', clienteId: 'c5', provenienza: 'Wedding planner', referente: 'Valentina Orlando', totale: 8900, acconti: [[3000, -140], [3000, -60], [2900, -21]], serviceId: 'sv3', siae: true,
+    cast: [inc('a4', 'Cerimonia', 900), inc('a13', 'Aperitivo', 1100), inc('a3', ['Sala', 'Taglio torta'], 700)], musica: [brani('Cerimonia', 'Canon in D')], contratti: [doc('Contratto cliente', 'Firmato'), doc('Contratto artisti', 'Firmato')] },
+  { id: 'e16', off: -55, ora: '20:00', oraFine: '00:30', titolo: 'Festa di laurea Riva', tipo: 'Festa privata', stato: 'Completato', fascia: 'Cena', invitati: 55, locationId: 'l5', clienteId: 'c1', provenienza: 'Passaparola', referente: 'Tommaso Riva', totale: 2400, acconti: [[1200, -80], [1200, -56]],
     cast: [inc('a3', 'Sala', 700), inc('a12', 'Aperitivo', 320)], musica: [brani('Sala', 'Playlist concordata')], contratti: [doc('Contratto cliente', 'Firmato')] },
-  { id: 'e17', off: -120, titolo: 'Matrimonio figlia Zanetti', tipo: 'Matrimonio', stato: 'Completato', fascia: 'Pranzo', invitati: 150, locationId: 'l2', chiesaId: 'ch2', rito: 'Religioso', clienteId: 'c8', provenienza: 'Passaparola', referente: 'Paolo Zanetti', totale: 10200, acconti: [[3500, -250], [3500, -170], [3200, -125]], serviceId: 'sv1', siae: true,
-    cast: [inc('a6', 'Cerimonia', 380), inc('a1', 'Cerimonia', 450), inc('a5', 'Sala', 1400)], musica: [brani('Cerimonia', 'Ave Maria')], contratti: [doc('Contratto cliente', 'Firmato'), doc('Contratto artisti', 'Firmato')] },
+  { id: 'e17', off: -120, ora: '11:00', oraFine: '01:00', titolo: 'Matrimonio figlia Zanetti', tipo: 'Matrimonio', stato: 'Completato', fascia: 'Pranzo', invitati: 150, locationId: 'l2', chiesaId: 'ch2', rito: 'Religioso', clienteId: 'c8', provenienza: 'Passaparola', referente: 'Paolo Zanetti', totale: 10200, acconti: [[3500, -250], [3500, -170], [3200, -125]], serviceId: 'sv1', siae: true,
+    cast: [inc('a5', 'Sala', 1400), inc('a6', 'Cerimonia', 380), inc('a1', 'Cerimonia', 450)], musica: [brani('Cerimonia', 'Ave Maria')], contratti: [doc('Contratto cliente', 'Firmato'), doc('Contratto artisti', 'Firmato')] },
 ];
 
 function creaEventi(oggi) {
@@ -124,6 +156,8 @@ function creaEventi(oggi) {
     tipo: e.tipo,
     stato: e.stato,
     data: d(e.off),
+    ora: e.ora ?? '',
+    oraFine: e.oraFine ?? '',
     fascia: e.fascia,
     invitati: e.invitati,
     locationId: e.locationId,
@@ -131,12 +165,14 @@ function creaEventi(oggi) {
     rito: e.rito ?? null,
     clienteId: e.clienteId,
     provenienza: e.provenienza,
+    partner: e.partner ? { tipo: e.partner[0], id: e.partner[1] } : null,
     referente: e.referente,
     siae: Boolean(e.siae),
     totale: e.totale,
     acconti: e.acconti.map(([importo, giorni]) => ({ importo, data: d(e.off + giorni) })),
     note: e.note ?? '',
     cast: e.cast ?? [],
+    band: e.band ?? {},
     musica: e.musica ?? [],
     allestimento: { serviceId: e.serviceId ?? null, note: e.serviceId ? 'Palco, impianto audio e luci come da preventivo.' : '' },
     contratti: e.contratti ?? [],
@@ -170,6 +206,12 @@ const SPESE_MANUALI = [
   [30, 'Allestimento palco, matrimonio Conti Testa', 'Allestimento', 520, 'e4'],
   [45, 'Diritti SIAE, matrimonio Conti Testa', 'SIAE', 290, 'e4'],
   [60, 'Altro: cancelleria e piccole spese', 'Altro', 55, null],
+  // Fee dei partner (5% e 10% del totale, o fissa)
+  [62, 'Fee partner · Tenuta Monteverde', 'Fee partner', 490, 'e4'],
+  [85, 'Fee partner · Giada Ferretti Eventi', 'Fee partner', 290, 'e5'],
+  [150, 'Fee partner · Studio Fotografico Lume', 'Fee partner', 150, 'e9'],
+  [165, 'Fee partner · Giada Ferretti Eventi', 'Fee partner', 1150, 'e10'],
+  [-20, 'Fee partner · Giada Ferretti Eventi', 'Fee partner', 890, 'e15'],
 ];
 
 // [id, titolo, giorni, ora, tipo, clienteNome, conChi, daRichiamare, esito, durata in minuti]
@@ -235,10 +277,23 @@ function costruisciDati(oggi) {
     email: `${nome.toLowerCase().replace(/[^a-z]+/g, '.').replace(/^\.|\.$/g, '')}@esempio.it`,
     demo: id === ID_ARTISTA_DEMO,
     dateBloccate: id === 'a1' ? [d(20), d(21), d(22)] : [],
+    membri: (MEMBRI_BAND[id] || []).map(([n, r, artistaId, capobanda]) => ({ nome: n, ruolo: r, artistaId, capobanda })),
+    esclusiva: tipo === 'In esclusiva' ? { firmata: d(-210), stato: 'Firmato' } : null,
+    faService: SERVICE.some((s) => s[5] === id),
   }));
   const eventi = creaEventi(oggi);
+  // Formazione delle band nel cast: tutti i membri, con i momenti della band salvo eccezioni dell'evento.
+  for (const e of eventi) {
+    for (const c of e.cast) {
+      const membri = artisti.find((a) => a.id === c.artistaId).membri;
+      if (membri.length) {
+        c.formazione = membri.map((m) => ({ ...m, momenti: [...(e.band[m.artistaId] || c.momenti)] }));
+      }
+    }
+    delete e.band;
+  }
   return {
-    versione: 1,
+    versione: 2,
     agenzia: '',
     ruolo: 'titolare',
     guida: { aperta: true, fatti: [], finita: false },
@@ -248,9 +303,13 @@ function costruisciDati(oggi) {
     clienti: CLIENTI.map(([id, nome, provenienza], i) => ({
       id, nome, telefono: contatto(300 + i), email: `contatto${i + 1}@esempio.it`, provenienza, demo: id === ID_CLIENTE_DEMO,
     })),
-    location: LOCATION.map(([id, nome, citta, indirizzo]) => ({ id, nome, citta, indirizzo })),
+    location: LOCATION.map(([id, nome, citta, indirizzo, f]) => ({ id, nome, citta, indirizzo, fee: f ?? null })),
+    partner: PARTNER.map(([id, nome, tipo, telefono, f], i) => ({ id, nome, tipo, telefono, email: `partner${i + 1}@esempio.it`, fee: f })),
     chiese: CHIESE.map(([id, nome, citta, indirizzo]) => ({ id, nome, citta, indirizzo })),
-    service: SERVICE.map(([id, nome, referente, telefono]) => ({ id, nome, referente, telefono })),
+    service: SERVICE.map(([id, nome, referente, telefono, squadra, artistaId]) => ({
+      id, nome, referente, telefono, artistaId: artistaId ?? null,
+      squadra: squadra.map(([n, r]) => ({ nome: n, ruolo: r })),
+    })),
     appuntamenti: APPUNTAMENTI.map(([id, titolo, giorni, ora, tipo, clienteNome, conChi, daRichiamare, esito, durata]) => (
       { id, titolo, data: d(giorni), ora, durata, tipo, clienteNome, conChi, daRichiamare, esito })),
     agenda: AGENDA.map(([id, tipo, titolo, giorni, fine, persona, ora = '', oraFine = '']) => (
@@ -260,6 +319,9 @@ function costruisciDati(oggi) {
       eventoId,
       messaggi: messaggi.map(([autore, ruolo, testo, giorni, ora]) => ({ autore, ruolo, testo, ora: `${d(giorni)}T${ora}` })),
     })),
-    opzioni: { tipi: [...TIPI], stati: [...STATI], momenti: [...MOMENTI], categorieSpese: [...CATEGORIE_SPESE] },
+    opzioni: {
+      tipi: [...TIPI], stati: [...STATI], momenti: [...MOMENTI], categorieSpese: [...CATEGORIE_SPESE],
+      accordi: [...ACCORDI], tipiPartner: [...TIPI_PARTNER], speseAdmin: false,
+    },
   };
 }
