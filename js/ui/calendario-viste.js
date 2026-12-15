@@ -44,10 +44,12 @@ function etichettaAria(v) {
   return `${ETICHETTA_TIPO[v.tipo] || 'Voce'}: ${titoloVoce(v)}, ${orarioVoce(v)}`;
 }
 
-/** Selettore Giorno · Settimana · Mese. */
-export function selettoreVista(vista, suVista) {
+/** Selettore Giorno · Settimana · Mese (· Artisti per il titolare). */
+export function selettoreVista(vista, suVista, conArtisti = false, telefono = false) {
+  const viste = [['giorno', 'Giorno'], ['settimana', telefono && conArtisti ? 'Sett.' : 'Settimana'], ['mese', 'Mese']];
+  if (conArtisti) viste.push(['artisti', 'Artisti']);
   return h('div', { class: 'cal-viste', role: 'group', 'aria-label': 'Vista del calendario' },
-    [['giorno', 'Giorno'], ['settimana', 'Settimana'], ['mese', 'Mese']].map(([k, t]) => h('button', {
+    viste.map(([k, t]) => h('button', {
       type: 'button', class: ['cal-vista', k === vista && 'cal-vista--attiva'],
       'aria-pressed': k === vista ? 'true' : 'false', 'data-fuoco': `vista-${k}`,
       onClick: () => { if (k !== vista) suVista(k); },

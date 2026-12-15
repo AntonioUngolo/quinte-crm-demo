@@ -371,7 +371,7 @@ button.cal-riga:hover { background: var(--gray-50); }
 
 @media (max-width: 767.98px) {
   .cal-barra-sinistra { flex-direction: column; align-items: stretch; }
-  .cal-viste { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .cal-viste { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); }
   .cal-mese { min-width: 0; font-size: 16px; }
   .pagina-calendario .card-corpo { padding-left: 12px; padding-right: 12px; }
   /* Mese da telefono: blocchi colorati compatti e tocco su tutta la cella */
@@ -498,3 +498,58 @@ button.scheda-voce.scheda-voce--attiva { border-bottom-color: var(--brand-600); 
 .squadra { margin-top: 16px; padding-top: 16px; border-top: 1px solid var(--gray-200); }
 .squadra-titolo { margin: 0 0 8px; font-size: 14px; font-weight: 600; color: var(--gray-700); }
 td.a-destra { white-space: nowrap; }
+
+/* ── Calendario, vista Artisti: un giorno, una riga per artista, ore dalle 10 alle 02 ── */
+.va-vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+.va-strumenti { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; margin-bottom: 16px; }
+.va-ora-scelta select { min-width: 120px; }
+.va-conta { font-size: 14px; color: var(--gray-600); }
+.va-conta--liberi { font-weight: 600; color: var(--success-700); }
+.va-interruttore { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--gray-700); cursor: pointer; }
+.va-interruttore input { width: 16px; height: 16px; accent-color: var(--brand-600); }
+.va-categorie { display: flex; flex-wrap: wrap; gap: 6px; margin-left: auto; }
+.va-chip { border: 1px solid var(--gray-200); background: #fff; border-radius: 999px; padding: 4px 12px; font: inherit; font-size: 13px; color: var(--gray-700); cursor: pointer; }
+.va-chip--attiva { background: var(--brand-50); border-color: var(--brand-200); color: var(--brand-700); font-weight: 600; }
+.va-avviso { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; padding: 12px 16px; margin-bottom: 16px; border-radius: var(--raggio); background: var(--gray-50); font-size: 14px; color: var(--gray-700); }
+.va-scorre { overflow-x: auto; border: 1px solid var(--gray-200); border-radius: var(--raggio); }
+.va-tabella { min-width: 900px; }
+.va-riga { display: grid; grid-template-columns: 240px 1fr; min-height: 44px; border-top: 1px solid var(--gray-100); }
+.va-testa { min-height: 32px; border-top: 0; background: var(--gray-50); }
+.va-nome { display: flex; flex-wrap: wrap; align-items: center; gap: 2px 8px; padding: 6px 12px; border-right: 1px solid var(--gray-200); }
+.va-nome-link { font-size: 14px; font-weight: 600; color: var(--gray-700); text-decoration: none; }
+.va-nome-link:hover { text-decoration: underline; }
+.va-riga--occupato .va-nome-link { color: var(--gray-500); font-weight: 500; }
+.va-nome-sotto { width: 100%; font-size: 12px; color: var(--gray-500); }
+.va-voce-nome .va-nome-sotto { width: auto; }
+.va-libero { font-size: 12px; font-weight: 600; color: var(--success-700); background: var(--success-50); border-radius: 999px; padding: 1px 8px; }
+.va-pista { position: relative; }
+.va-ora { position: absolute; top: 8px; transform: translateX(-50%); font-size: 12px; color: var(--gray-500); white-space: nowrap; }
+.va-ora:first-child { transform: none; padding-left: 4px; }
+.va-ora:last-child { transform: translateX(-100%); padding-right: 4px; }
+.va-mezzanotte { position: absolute; top: 0; bottom: 0; border-left: 1px dashed var(--gray-300); }
+.va-adesso { position: absolute; top: 0; bottom: 0; border-left: 2px solid var(--brand-500); z-index: 1; }
+.va-gruppo { padding: 8px 12px; font-size: 12px; font-weight: 600; color: var(--gray-600); background: var(--gray-50); border-top: 1px solid var(--gray-200); }
+.va-barra {
+  position: absolute; top: 8px; bottom: 8px; z-index: 2; overflow: hidden; padding: 0 8px; border-radius: 6px;
+  font: inherit; font-size: 12px; font-weight: 600; text-align: left; white-space: nowrap; text-overflow: ellipsis; cursor: pointer;
+}
+.va-barra--confermato { background: var(--success-50); border: 1px solid var(--success-500); color: var(--success-700); }
+.va-barra--attesa { background: var(--brand-50); border: 1px solid var(--brand-500); color: var(--brand-700); }
+.va-barra--bloccato { background: repeating-linear-gradient(135deg, var(--gray-100) 0 6px, #fff 6px 12px); border: 1px dashed var(--gray-300); color: var(--gray-600); }
+.va-nascosti { margin: 12px 0 0; font-size: 14px; color: var(--gray-600); }
+.btn-link-testo { border: 0; background: none; padding: 0; font: inherit; font-weight: 600; color: var(--brand-700); text-decoration: underline; cursor: pointer; }
+.va-legenda li { display: inline-flex; align-items: center; gap: 8px; font-size: 14px; color: var(--gray-600); }
+.va-campione { display: inline-block; width: 20px; height: 10px; border-radius: 3px; }
+/* telefono: una riga per artista con lo stato all'ora scelta e la barretta della giornata */
+.va-elenco { display: grid; }
+.va-voce { display: grid; gap: 6px; width: 100%; padding: 10px 4px; border: 0; border-top: 1px solid var(--gray-100); background: none; font: inherit; text-align: left; cursor: pointer; }
+.va-voce-testa { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.va-voce-nome { font-size: 14px; font-weight: 600; color: var(--gray-700); min-width: 0; }
+.va-stato { flex-shrink: 0; font-size: 12px; font-weight: 600; text-align: right; }
+.va-stato--libero { color: var(--success-700); }
+.va-stato--confermato { color: var(--success-700); }
+.va-stato--attesa { color: var(--brand-700); }
+.va-stato--bloccato { color: var(--gray-500); }
+.va-mini { position: relative; display: block; height: 8px; border-radius: 4px; background: var(--gray-100); }
+.va-mini-barra { position: absolute; top: 0; bottom: 0; border-radius: 4px; }
+.va-mini-tacca { position: absolute; top: -3px; bottom: -3px; width: 2px; margin-left: -1px; background: var(--brand-500); }

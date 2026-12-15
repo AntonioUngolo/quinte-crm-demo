@@ -1,4 +1,4 @@
-// Calendario del titolare: viste Giorno · Settimana · Mese, filtro per artista.
+// Calendario del titolare: viste Giorno · Settimana · Mese · Artisti, filtro per artista.
 import { h } from '../../ui/dom.js';
 import { intestazione, campo } from '../../ui/componenti.js';
 import { calendarioConViste } from '../../ui/calendario-pagina.js';
@@ -34,6 +34,7 @@ export function render(ctx) {
     nota: artistaId ? h('p', { class: 'cal-nota' }, `Stai vedendo solo gli eventi in cui lavora ${artista.nome}.`) : null,
     filtro,
     suVuoto: (giorno, minuto) => menuAggiungi(ctx, giorno, minuto),
+    conArtisti: true,
   });
 
   // Passo della guida: il proprio evento si vede nel periodo mostrato.
@@ -42,7 +43,7 @@ export function render(ctx) {
   }
 
   return h('div', { class: 'pagina-calendario' },
-    intestazione({ titolo: 'Calendario', sottotitolo: 'Eventi, appuntamenti e impegni per giorno, settimana o mese.' }),
+    intestazione({ titolo: 'Calendario', sottotitolo: 'Eventi, appuntamenti e impegni per giorno, settimana o mese. Con Artisti vedi chi è libero a una certa ora.' }),
     barra,
     corpo);
 }

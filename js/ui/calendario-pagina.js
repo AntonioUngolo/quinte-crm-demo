@@ -1,4 +1,4 @@
-// Calendario con le viste Giorno · Settimana · Mese, comune a titolare e artista.
+// Calendario con le viste Giorno · Settimana · Mese, comune a titolare e artista (il titolare ha anche Artisti).
 // Vista e data stanno nell'indirizzo: #/calendario?vista=giorno&data=2026-11-16 (Mese: ?mese=2026-11).
 import { h, icona } from './dom.js';
 import { card, statoVuoto } from './componenti.js';
@@ -7,6 +7,7 @@ import {
   selettoreVista, timeline, giornoDesktop, giornoTelefono, settimanaLista, dettaglioVoce, orarioVoce,
 } from './calendario-viste.js';
 import { registraReset } from './reset.js';
+import { vistaArtisti } from './calendario-artisti.js';
 import { oggiISO, nomeMese, formatoLungo } from '../core/date.js';
 import {
   VISTE, eDataISO, giorniSettimana, sposta, dataDaMese, titoloSettimana, listaGiorno,
@@ -55,15 +56,18 @@ function elencoGiorno(giorno, voci, apri, suApriGiorno) {
  * Barra (navigazione, selettore, filtro) e card del calendario.
  * @param {object} ctx contesto della pagina
  * @param {{base:string, query?:object, voci:Array, legenda?:string[], nota?:Node|null, filtro?:Node|null,
- *   suVuoto?:(giorno,minuto)=>void|null}} opzioni  `query`: parametri da tenere (es. artista).
+ *   suVuoto?:(giorno,minuto)=>void|null, conArtisti?:boolean}} opzioni  `query`: parametri da tenere (es. artista).
+ *   `conArtisti`: aggiunge la vista Artisti (chi è libero a una certa ora di un giorno).
  * @returns {{barra:Node, corpo:Node, giorni:string[]}} `giorni`: i giorni visibili (per la guida).
  */
-export function calendarioConViste(ctx, { base, query = {}, voci, legenda, nota = null, filtro = null, suVuoto = null }) {
+export function calendarioConViste(ctx, {
+  base, query = {}, voci, legenda, nota = null, filtro = null, suVuoto = null, conArtisti = false,
+}) {
   const { params } = ctx;
   const oggi = oggiISO(new Date());
   const telefono = eTelefono();
   const stato = statoDi(base);
-  const vista = VISTE.includes(params.vista) ? params.vista : 'mese';
+  const vista = VISTE.includes(params.vista) || (conArtisti && params.vista === 'artisti') ? params.vista : 'mese';
   const data = eDataISO(params.data) ? params.data : oggi;
   const meseISO = vista === 'mese'
     ? (FORMATO_MESE.test(params.mese || '') ? params.mese : oggi.slice(0, 7))
@@ -103,7 +107,7 @@ export function calendarioConViste(ctx, { base, query = {}, voci, legenda, nota 
   };
   const etichette = {
     mese: ['Mese precedente', 'Mese successivo'], settimana: ['Settimana precedente', 'Settimana successiva'],
-    giorno: ['Giorno precedente', 'Giorno successivo'],
+    giorno: ['Giorno precedente', 'Giorno successivo'], artisti: ['Giorno precedente', 'Giorno successivo'],
   }[vista];
   const navigazione = h('div', { class: 'cal-nav' },
     h('button', {
@@ -121,8 +125,8 @@ export function calendarioConViste(ctx, { base, query = {}, voci, legenda, nota 
     }, 'Oggi'));
 
   const barra = h('div', { class: 'cal-barra' },
-    h('div', { class: 'cal-barra-sinistra' }, selettoreVista(vista, suVista), navigazione),
-    filtro);
+    h('div', { class: 'cal-barra-sinistra' }, selettoreVista(vista, suVista, conArtisti, telefono), navigazione),
+    vista === 'artisti' ? null : filtro); // la vista Artisti usa tutti gli eventi del giorno, senza filtro
 
   // Corpo secondo la vista.
   let corpo;
@@ -150,6 +154,10 @@ export function calendarioConViste(ctx, { base, query = {}, voci, legenda, nota 
       telefono ? null : card('Giorno scelto', zonaGiorno),
     ];
     giorni = null;
+  } else if (vista === 'artisti') {
+    giorni = [data];
+    corpo = card({ titolo: null, classe: 'cal-card' },
+      vistaArtisti(ctx, { giorno: data, oggi, telefono, stato, suGiorno: (g) => vaiA('artisti', g) }));
   } else if (vista === 'settimana') {
     giorni = giorniSettimana(data);
     corpo = card({ titolo: null, classe: 'cal-card' },
